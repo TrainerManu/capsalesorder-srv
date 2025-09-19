@@ -35,7 +35,7 @@ entity OrderStatus {
        desc: LargeString;
 }
 
-// Mock Business Partner entities for local development
+// Mock Business Partner entities ONLY for local development
 entity BusinessPartners {
   key BusinessPartner: String(20);
   BusinessPartnerName: String(100);

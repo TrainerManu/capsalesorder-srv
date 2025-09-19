@@ -1,33 +1,33 @@
 const cds = require('@sap/cds');
 
-const { executeHttpRequest } = require('@sap-cloud-sdk/http-client');
+const { validatPayloadData } = require('./utils/commonHandler')
 
-const { handleDestinationCall } = require ('./utils/commonHandler');
+const { fetchDestinationServiceData } = require('./controller/destinationHandler');
 
 module.exports = cds.service.impl(function () {
   const { Orders } = this.entities;
 
   // Bounded Action - confirmOrder
 
-//   this.on('confirmOrder', async (req) => {
-//     const { ID } = req.data;
-//     const order = await SELECT.one.from(Orders).where({ ID: ID });
+  this.on('confirmOrderQuery', async (req) => {
+    const { ID } = req.data;
+    const order = await SELECT.one.from(Orders).where({ ID: ID });
     
-//     if (!order) {
-//       req.error(404, `Order ${ID} not found`);
-//     }
+    if (!order) {
+      req.error(404, `Order ${ID} not found`);
+    }
     
-//     if (!order.status) {
-//       req.error(400, `Order ${ID} cannot be confirmed. Current status: ${order.status}`);
-//     }
+    if (!order.status) {
+      req.error(400, `Order ${ID} cannot be confirmed. Current status: ${order.status}`);
+    }
 
     
-//     await UPDATE(Orders).set({ status: 'SHIPPED' }).where({ ID: ID });
-//     return true;
-//   });
+    await UPDATE(Orders).set({ status: 'SHIPPED' }).where({ ID: ID });
+    return true;
+  });
 
 
-this.on('confirmOrder', async (req) => {
+this.on('confirmOrderTransaction', async (req) => {
 
   const tx = cds.transaction(req);
   const { ID } = req.data;
@@ -99,18 +99,12 @@ this.on('confirmOrder', async (req) => {
   
    // Get Business Partner Details
   this.on('getBusinessPartnerDetails', async (req) => {
-    const { BusinessPartner } = req.data;
 
-    //let responseData =  await handleDestinationCall(req.data);
+     let oPayload = await validatPayloadData(req);  // utils --> js function to validate function
+     
+    const { BusinessPartner } = oPayload;
 
-     const response = await executeHttpRequest(
-                    { destination: 'Northwind' },
-                    { 
-                        method: 'GET', 
-                        url: '/V2/Northwind/Northwind.svc/Products' 
-                    }
-                );
-                return response.data;
+    let responseData =  await fetchDestinationServiceData(oPayload);  // calling the destination service
     
     try {
       // Read from external service via destination

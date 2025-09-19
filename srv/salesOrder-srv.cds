@@ -3,11 +3,11 @@ using { sap.cap.salesOrders as orders } from '../db/SalesOrder';
 using { API_BUSINESS_PARTNER as external } from './external/API_BUSINESS_PARTNER';
 
 
-// service BusinessPartner {
-//      entity A_BusinessPartners as projection on external.A_BusinessPartner { 
-//        key BusinessPartner as ID, Supplier, Customer, FirstName, LastName, Industry, '' as Newpropperty:String(20)
-//       }
-// }
+service BusinessPartner {
+     entity A_BusinessPartners as projection on external.A_BusinessPartner { 
+       key BusinessPartner as ID, Supplier, Customer, FirstName, LastName, Industry, '' as Newpropperty:String(20)
+      }
+}
 
 
 
@@ -22,12 +22,13 @@ service SalesOrderService {
   entity BusinessPartnerAddresses as projection on orders.BusinessPartnerAddresses;
 
   // Actions
-  action confirmOrder(ID: Orders:ID) returns String;
+  action confirmOrderQuery(ID: Orders:ID) returns String;
+  action confirmOrderTransaction(ID: Orders:ID) returns String;     
   event OrderReport: {status: String; totalAmount: Decimal(15,2); notes:String(1000)};
   action cancelOrder(ID: Orders:ID) returns Boolean;
 
 
- // pose Business Partner entities from SAP Standard API
+ // Business Partner entities from SAP Standard API
 
   // @cds.persistence : { table, skip : false }  // to remove peristance isssue 
  
@@ -54,7 +55,7 @@ service SalesOrderService {
 
 }
 
-// Extend the Orders projection with Business Partner associations
+// Extend the Orders projection with Business Partner associations 
 extend projection SalesOrderService.Orders{
   businessPartner        : Association to SalesOrderService.BusinessPartners
                            on businessPartner.BusinessPartner = customerID,

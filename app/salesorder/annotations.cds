@@ -1,0 +1,1 @@
+using BusinessPartner as service from '../../srv/salesOrder-srv';
